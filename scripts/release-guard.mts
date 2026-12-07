@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { matchesReleaseRuntime } from './runtime-version.mts';
+
 const stableVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 export type ReleaseMode = 'prepare' | 'notes' | 'finalize';
 
@@ -31,14 +33,14 @@ export const releaseGuard = (
   if (typeof version !== 'string' || !stableVersion.test(version))
     throw new Error('App version must be a stable x.y.z version.');
   if (
-    [
-      app.version,
-      app.runtimeVersion,
-      lock.version,
-      lock.packages[''].version,
-    ].some((value) => value !== version)
+    [app.version, lock.version, lock.packages[''].version].some(
+      (value) => value !== version,
+    ) ||
+    !matchesReleaseRuntime(version, app.runtimeVersion)
   ) {
-    throw new Error('Package, lockfile, app and runtime versions must match.');
+    throw new Error(
+      'Package, lockfile and app versions must match, and runtimeVersion must match or use the version with an -expo<SDK> suffix.',
+    );
   }
   if (
     !/^[1-9]\d*$/.test(app.ios.buildNumber) ||
