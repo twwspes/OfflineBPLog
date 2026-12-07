@@ -230,10 +230,9 @@ export const BloodPressurePeriodModal: React.FC<Props> = ({ navigation }) => {
     bloodPressureActions.setTodate(todate.toISOString());
 
     setIsLoading(false);
-    navigation.navigate({
-      name: 'BloodPressure',
-      params: { filtered: true, feedbackTimestamp: Date.now() },
-      merge: true,
+    navigation.popTo('BloodPressure', {
+      filtered: true,
+      feedbackTimestamp: Date.now(),
     });
   };
 
@@ -242,10 +241,9 @@ export const BloodPressurePeriodModal: React.FC<Props> = ({ navigation }) => {
     bloodPressureActions.setFromdate('');
     bloodPressureActions.setTodate('');
     setIsLoading(false);
-    navigation.navigate({
-      name: 'BloodPressure',
-      params: { filtered: false, feedbackTimestamp: Date.now() },
-      merge: true,
+    navigation.popTo('BloodPressure', {
+      filtered: false,
+      feedbackTimestamp: Date.now(),
     });
   };
 

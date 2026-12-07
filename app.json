@@ -6,11 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#EBEBD3"
-    },
     "ios": {
       "bundleIdentifier": "com.spesnaiad.bplog",
       "buildNumber": "34",
@@ -53,13 +48,23 @@
       "./plugins/withAndroidDisplayNameString",
       "@react-native-community/datetimepicker",
       "expo-sharing",
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#EBEBD3",
+          "imageWidth": 200
+        }
+      ]
     ],
     "extra": {
       "eas": {
         "projectId": "1891fe1d-9241-4b16-8af9-a47fcda0e3c9"
       }
     },
-    "runtimeVersion": "2.7.0"
+    "runtimeVersion": "2.7.0-expo58"
   }
 }

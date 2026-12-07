@@ -1,13 +1,12 @@
 import React from 'react';
 import moment from 'moment/min/moment-with-locales';
 import { VictoryAxis } from 'victory-native';
-import { VictoryAxisProps } from 'victory-axis';
 import { useLocalisation } from '../../hooks/useLocalisation';
 
-interface ChartAxisProps extends VictoryAxisProps {
+type ChartAxisProps = React.ComponentProps<typeof VictoryAxis> & {
   minValue: number;
   maxValue: number;
-}
+};
 
 export const ChartAxis: React.FC<ChartAxisProps> = (props) => {
   const { locale2 } = useLocalisation();
