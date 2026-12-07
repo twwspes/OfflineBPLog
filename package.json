@@ -62,7 +62,6 @@
     "react-redux": "^9.1.2",
     "redux": "^5.0.1",
     "redux-thunk": "^3.1.0",
-    "victory-axis": "^37.3.6",
     "victory-native": "^36.6.8",
     "xlsx": "file:vendor/xlsx-0.20.3.tar"
   },
