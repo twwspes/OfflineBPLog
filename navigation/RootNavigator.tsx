@@ -30,7 +30,7 @@ const defaultNavOptions: StackNavigationOptions = {
   headerTitleStyle: {},
   headerBackTitleStyle: {},
   headerTintColor: Platform.OS === 'android' ? 'white' : Colors.focus,
-  animationEnabled: false,
+  animation: 'none',
 };
 
 export const navigationRef =

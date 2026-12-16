@@ -2,6 +2,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { matchesReleaseRuntime } from './runtime-version.mts';
+
 interface AppConfig {
   expo: {
     version: string;
@@ -45,10 +47,10 @@ export const bumpBuild = (directory: string, checkOnly = false) => {
   ) as { version: string };
   if (
     config.expo.version !== pkg.version ||
-    config.expo.runtimeVersion !== pkg.version
+    !matchesReleaseRuntime(pkg.version, config.expo.runtimeVersion)
   ) {
     throw new Error(
-      'package.json version, expo.version, and expo.runtimeVersion must match.',
+      'package.json and expo.version must match, and runtimeVersion must match or use the version with an -expo<SDK> suffix.',
     );
   }
   const next = nextBuildNumbers(config);

@@ -87,6 +87,7 @@ await test('release branch workflow prepares once, retries builds and finalizes 
       'bump-build.mts',
       'release-guard.mts',
       'release-notes.mts',
+      'runtime-version.mts',
     ])
       cpSync(join(project, 'scripts', name), join(directory, 'scripts', name));
     symlinkSync(
@@ -213,7 +214,16 @@ await test('release branch workflow prepares once, retries builds and finalizes 
       'Stale release notes must stop finalization.',
     );
     assert.match(stale.error, /Release notes are stale/);
+    app.expo.runtimeVersion = '2.6.0-expo58';
+    writeFileSync(join(directory, 'app.json'), JSON.stringify(app));
+    assert.throws(() => releaseGuard(directory, 'finalize'), /runtimeVersion/);
+    app.expo.runtimeVersion = '2.7.0-expo58';
+    writeFileSync(join(directory, 'app.json'), JSON.stringify(app));
     command(process.execPath, ['scripts/bump-build.mts']);
+    assert.equal(
+      JSON.parse(read('app.json')).expo.runtimeVersion,
+      '2.7.0-expo58',
+    );
     command(process.execPath, ['scripts/release-notes.mts']);
     const notes = read('CHANGELOG.md');
     command(process.execPath, ['scripts/release-notes.mts']);

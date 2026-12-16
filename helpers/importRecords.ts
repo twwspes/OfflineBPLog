@@ -77,7 +77,7 @@ export const parseImportRecord = (
     diastolic,
     pulse,
     remark: (['string', 'number', 'boolean'].includes(typeof row.Remark)
-      ? String(row.Remark as string | number | boolean)
+      ? String(row.Remark)
       : ''
     ).substring(0, 300),
   };
