@@ -94,6 +94,7 @@ const Tab = createBottomTabNavigator<BottomTabsParamList>();
 
 const renderTabIconList = ({
   focused,
+  size,
 }: {
   focused: boolean;
   color: string;
@@ -101,13 +102,14 @@ const renderTabIconList = ({
 }): React.ReactNode => (
   <Ionicons
     name="list-outline"
-    size={32}
+    size={size}
     color={focused ? Colors.focus : 'grey'}
   />
 );
 
 const renderTabIconAnalytics = ({
   focused,
+  size,
 }: {
   focused: boolean;
   color: string;
@@ -115,13 +117,14 @@ const renderTabIconAnalytics = ({
 }): React.ReactNode => (
   <Ionicons
     name="analytics-outline"
-    size={32}
+    size={size}
     color={focused ? Colors.focus : 'grey'}
   />
 );
 
 const renderTabIconShare = ({
   focused,
+  size,
 }: {
   focused: boolean;
   color: string;
@@ -129,7 +132,7 @@ const renderTabIconShare = ({
 }): React.ReactNode => (
   <Ionicons
     name="share-outline"
-    size={32}
+    size={size}
     color={focused ? Colors.focus : 'grey'}
   />
 );
