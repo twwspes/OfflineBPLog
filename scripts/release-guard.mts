@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { matchesReleaseRuntime } from './runtime-version.mts';
+
 const stableVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 export type ReleaseMode = 'prepare' | 'notes' | 'finalize';
 
@@ -20,8 +22,10 @@ export const releaseGuard = (
   const app = read('app.json').expo as {
     version: string;
     runtimeVersion: string;
-    ios: { buildNumber: string };
-    android: { versionCode: number };
+  };
+  const eas = read('eas.json') as {
+    cli?: { appVersionSource?: string };
+    build?: { production?: { autoIncrement?: boolean } };
   };
   const lock = read('package-lock.json') as {
     version: string;
@@ -31,23 +35,20 @@ export const releaseGuard = (
   if (typeof version !== 'string' || !stableVersion.test(version))
     throw new Error('App version must be a stable x.y.z version.');
   if (
-    [
-      app.version,
-      app.runtimeVersion,
-      lock.version,
-      lock.packages[''].version,
-    ].some((value) => value !== version)
+    [app.version, lock.version, lock.packages[''].version].some(
+      (value) => value !== version,
+    ) ||
+    !matchesReleaseRuntime(version, app.runtimeVersion)
   ) {
-    throw new Error('Package, lockfile, app and runtime versions must match.');
+    throw new Error(
+      'Package, lockfile and app versions must match, and runtimeVersion must match or use the version with an -expo<SDK> suffix.',
+    );
   }
   if (
-    !/^[1-9]\d*$/.test(app.ios.buildNumber) ||
-    !Number.isSafeInteger(Number(app.ios.buildNumber)) ||
-    !Number.isInteger(app.android.versionCode) ||
-    app.android.versionCode < 1 ||
-    app.android.versionCode > 2100000000
+    eas.cli?.appVersionSource !== 'remote' ||
+    eas.build?.production?.autoIncrement !== true
   ) {
-    throw new Error('Invalid local iOS or Android build number.');
+    throw new Error('Production builds must use EAS remote auto-increment.');
   }
   const git = (...args: string[]) =>
     execFileSync('git', args, {
@@ -71,7 +72,7 @@ export const releaseGuard = (
     );
     if (difference === -1 || target[difference] < current[difference]) {
       throw new Error(
-        'This release version is already prepared or is older. Use build:bump for another build.',
+        'This release version is already prepared or is older. Use EAS for another build.',
       );
     }
     if (proposedVersion && proposedVersion !== targetVersion)

@@ -28,11 +28,10 @@
   "hooks": {
     "before:init": [
       "node scripts/release-guard.mts prepare",
-      "npm run build:bump -- --check",
       "npm run check",
       "npm test"
     ],
     "before:bump": "node scripts/release-guard.mts prepare ${version}",
-    "after:bump": ["npm run build:bump", "npm run release:notes"]
+    "after:bump": "npm run release:notes"
   }
 }

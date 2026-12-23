@@ -27,7 +27,7 @@ To simplify the maintenance process, I choose to apply expo over react-native an
 # Versions and local releases
 
 Use Node.js 24.15+ (recommended), 22.22.2+, or 26+ as specified in
-`package.json`, then run `npm ci`. EAS uses local app versions and build numbers.
+`package.json`, then run `npm ci`. The app version stays in Git; EAS remotely manages iOS build numbers and Android version codes.
 Use Conventional Commits such as `feat: add monthly summaries` and
 `fix: correct date filtering` to generate release notes.
 
@@ -43,8 +43,7 @@ npm run release:prepare -- 2.7.0
 ```
 
 Preparation runs checks and tests, synchronizes `package.json`, its lockfile,
-`expo.version`, and `expo.runtimeVersion`, increments both platform build numbers,
-updates `CHANGELOG.md`, and prompts to make a local commit. It creates no tag or
+`expo.version`, and `expo.runtimeVersion`, updates `CHANGELOG.md`, and prompts to make a local commit. It creates no tag or
 GitHub release and does not push. The version must match the branch name and be
 newer than the current app version. `npm run release` is an alias for preparation.
 Commit the preparation changes before building if you decline its commit prompt.
@@ -54,6 +53,27 @@ you want validation before previewing. Push the release branch normally whenever
 you want a remote backup.
 
 ## 2. Build and test locally
+
+Before the first production EAS build after migrating, sign in to the existing
+Expo project. Check the latest build number in App Store Connect (including
+TestFlight) and the highest version code in Google Play Console (all tracks),
+then inspect the remote counters:
+
+```sh
+eas build:version:get --platform ios --profile production
+eas build:version:get --platform android --profile production
+```
+
+If either counter is unset or below a number already used, initialize it with
+`eas build:version:set` for that platform to at least the highest used number.
+Do not lower an existing remote counter. Production EAS builds increment each
+platform independently, including when using `--local`; development and preview
+builds do not increment. The values in `app.json` are only local fallbacks for
+direct native builds, not the production counters. For direct Xcode or Android
+Studio builds, use `eas build:version:sync` after generating native projects if
+you need the current remote numbers. Do not upload direct native builds with
+stale fallback values.
+
 
 ```sh
 eas build --local --platform ios --profile production
@@ -66,18 +86,16 @@ review the production channel in `eas.json` before building a new release.
 
 ## 3. Prepare replacement builds
 
-Commit any fixes first, then increment only the build numbers and refresh notes:
+Commit any fixes first, then refresh notes:
 
 ```sh
-npm run build:bump -- --dry-run
-npm run build:bump
 npm run release:notes
-git add app.json CHANGELOG.md
+git add CHANGELOG.md
 git commit -m "chore: prepare replacement build"
 ```
 
-Build and test again. The app version stays the same while both platform build
-numbers increase. Do not repeat `release:prepare` for the same release.
+Build and test again. The app version stays the same; EAS automatically allocates
+a fresh build number for each production build. Do not repeat `release:prepare` for the same release.
 `release:notes` replaces the current version's entry rather than duplicating it;
 older handwritten release records are preserved. Review the generated public notes.
 If you already bumped this release's version manually, skip preparation and use

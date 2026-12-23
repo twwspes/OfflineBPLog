@@ -98,7 +98,7 @@ export const DashboardResults: React.FC<Props> = ({
                     buttonTextStyle = {
                       ...systolicColorStyle(Number(item)).customFontStyle,
                       ...styles.tableText,
-                    } as StyleProp<TextStyle>;
+                    };
                   } else if ([6, 10, 14].includes(index)) {
                     buttonTextStyle = {
                       ...diastolicColorStyle(Number(item)).customFontStyle,
