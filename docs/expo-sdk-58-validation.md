@@ -36,8 +36,9 @@ regeneration cannot erase manual changes in a developer’s existing `ios/` or
    Confirm the generated build numbers are unused before store submission.
    The package/store version and bundle identifiers are unchanged.
    The Expo Updates runtime is `2.7.0-expo58`, distinct from SDK 55’s
-   `2.7.0`. Confirm the intended EAS channel before publishing any update;
-   this upgrade does not change the existing channel or submit a build.
+   `2.7.0`. Production builds use the `prod-2.7` channel, separate from
+   `prod-2.6`. Publish updates only for the matching runtime and channel.
+   This configuration change does not publish an update or submit a build.
    Before public rollout, install and cold-launch the signed release candidate
    from Play internal testing and TestFlight. A local release build does not
    validate store signing or the exact distributed build.
