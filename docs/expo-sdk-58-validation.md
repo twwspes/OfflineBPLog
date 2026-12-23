@@ -29,7 +29,11 @@ regeneration cannot erase manual changes in a developer’s existing `ios/` or
    resetting app data, then confirm the same row is still present. Do not use
    real readings. Open charts, and separately import and re-export the
    built-in sample XLSX.
-5. Before sending any build to a store, confirm the build numbers are unused.
+5. Before the first production EAS build, confirm both remote counters are at
+   least the highest numbers already used in App Store Connect and Google Play
+   Console. Follow the initialization steps in the repository README.
+   EAS increments each platform's production build number independently.
+   Confirm the generated build numbers are unused before store submission.
    The package/store version and bundle identifiers are unchanged.
    The Expo Updates runtime is `2.7.0-expo58`, distinct from SDK 55’s
    `2.7.0`. Confirm the intended EAS channel before publishing any update;

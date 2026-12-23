@@ -22,8 +22,10 @@ export const releaseGuard = (
   const app = read('app.json').expo as {
     version: string;
     runtimeVersion: string;
-    ios: { buildNumber: string };
-    android: { versionCode: number };
+  };
+  const eas = read('eas.json') as {
+    cli?: { appVersionSource?: string };
+    build?: { production?: { autoIncrement?: boolean } };
   };
   const lock = read('package-lock.json') as {
     version: string;
@@ -43,13 +45,10 @@ export const releaseGuard = (
     );
   }
   if (
-    !/^[1-9]\d*$/.test(app.ios.buildNumber) ||
-    !Number.isSafeInteger(Number(app.ios.buildNumber)) ||
-    !Number.isInteger(app.android.versionCode) ||
-    app.android.versionCode < 1 ||
-    app.android.versionCode > 2100000000
+    eas.cli?.appVersionSource !== 'remote' ||
+    eas.build?.production?.autoIncrement !== true
   ) {
-    throw new Error('Invalid local iOS or Android build number.');
+    throw new Error('Production builds must use EAS remote auto-increment.');
   }
   const git = (...args: string[]) =>
     execFileSync('git', args, {
@@ -73,7 +72,7 @@ export const releaseGuard = (
     );
     if (difference === -1 || target[difference] < current[difference]) {
       throw new Error(
-        'This release version is already prepared or is older. Use build:bump for another build.',
+        'This release version is already prepared or is older. Use EAS for another build.',
       );
     }
     if (proposedVersion && proposedVersion !== targetVersion)

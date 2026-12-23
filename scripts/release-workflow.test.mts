@@ -68,7 +68,13 @@ await test('release branch workflow prepares once, retries builds and finalizes 
   const git = (...args: string[]) => command('git', args).output;
   const read = (name: string) => readFileSync(join(directory, name), 'utf8');
   const snapshot = () =>
-    ['package.json', 'package-lock.json', 'app.json', 'CHANGELOG.md'].map(read);
+    [
+      'package.json',
+      'package-lock.json',
+      'app.json',
+      'eas.json',
+      'CHANGELOG.md',
+    ].map(read);
   const release = (args: string[], allowFailure = false) =>
     command(
       process.execPath,
@@ -81,10 +87,13 @@ await test('release branch workflow prepares once, retries builds and finalizes 
     );
   try {
     mkdirSync(join(directory, 'scripts'));
-    for (const name of ['.release-it.json', '.release-it.finalize.json'])
+    for (const name of [
+      '.release-it.json',
+      '.release-it.finalize.json',
+      'eas.json',
+    ])
       cpSync(join(project, name), join(directory, name));
     for (const name of [
-      'bump-build.mts',
       'release-guard.mts',
       'release-notes.mts',
       'runtime-version.mts',
@@ -106,7 +115,6 @@ await test('release branch workflow prepares once, retries builds and finalizes 
           scripts: {
             check: 'node --version',
             test: 'node --version',
-            'build:bump': 'node scripts/bump-build.mts',
             'release:notes': 'node scripts/release-notes.mts',
           },
         },
@@ -158,6 +166,22 @@ await test('release branch workflow prepares once, retries builds and finalizes 
     writeFileSync(join(directory, 'feature.txt'), 'New feature\n');
     git('add', '.');
     git('commit', '-m', 'feat: add monthly summary');
+    const easConfig = read('eas.json');
+    const invalidEas = JSON.parse(easConfig);
+    invalidEas.cli.appVersionSource = 'local';
+    writeFileSync(join(directory, 'eas.json'), JSON.stringify(invalidEas));
+    assert.throws(
+      () => releaseGuard(directory, 'prepare'),
+      /remote auto-increment/,
+    );
+    invalidEas.cli.appVersionSource = 'remote';
+    invalidEas.build.production.autoIncrement = false;
+    writeFileSync(join(directory, 'eas.json'), JSON.stringify(invalidEas));
+    assert.throws(
+      () => releaseGuard(directory, 'prepare'),
+      /remote auto-increment/,
+    );
+    writeFileSync(join(directory, 'eas.json'), easConfig);
     const baseline = snapshot();
     release(['2.7.0', '--dry-run']);
     assert.deepEqual(snapshot(), baseline);
@@ -176,8 +200,8 @@ await test('release branch workflow prepares once, retries builds and finalizes 
     assert.equal(pkg.version, '2.7.0');
     assert.equal(app.expo.version, '2.7.0');
     assert.equal(app.expo.runtimeVersion, '2.7.0');
-    assert.equal(app.expo.ios.buildNumber, '32');
-    assert.equal(app.expo.android.versionCode, 32);
+    assert.equal(app.expo.ios.buildNumber, '31');
+    assert.equal(app.expo.android.versionCode, 31);
     assert.ok(read('CHANGELOG.md').includes('add monthly summary'));
     assert.equal(git('status', '--porcelain'), '');
     assert.equal(git('tag', '--list', 'v2.7.0'), '');
@@ -219,7 +243,6 @@ await test('release branch workflow prepares once, retries builds and finalizes 
     assert.throws(() => releaseGuard(directory, 'finalize'), /runtimeVersion/);
     app.expo.runtimeVersion = '2.7.0-expo58';
     writeFileSync(join(directory, 'app.json'), JSON.stringify(app));
-    command(process.execPath, ['scripts/bump-build.mts']);
     assert.equal(
       JSON.parse(read('app.json')).expo.runtimeVersion,
       '2.7.0-expo58',
@@ -266,8 +289,8 @@ await test('release branch workflow prepares once, retries builds and finalizes 
       testedCommit,
     );
     const finalApp = JSON.parse(read('app.json')) as typeof app;
-    assert.equal(finalApp.expo.ios.buildNumber, '33');
-    assert.equal(finalApp.expo.android.versionCode, 33);
+    assert.equal(finalApp.expo.ios.buildNumber, '31');
+    assert.equal(finalApp.expo.android.versionCode, 31);
     git('switch', 'main');
     git('merge', '--no-ff', 'release/2.7.0', '-m', 'Merge released version');
     git('merge-base', '--is-ancestor', testedCommit, 'HEAD');
