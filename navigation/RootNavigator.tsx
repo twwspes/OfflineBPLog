@@ -162,6 +162,7 @@ export const BottomTabNavigator: React.FC = () => {
         options={{
           tabBarIcon: renderTabIconList,
           tabBarLabel: t('pressure'),
+          tabBarButtonTestID: 'bp-tab-log',
         }}
       />
       <Tab.Screen
@@ -170,6 +171,7 @@ export const BottomTabNavigator: React.FC = () => {
         options={{
           tabBarIcon: renderTabIconAnalytics,
           tabBarLabel: t('dashboard'),
+          tabBarButtonTestID: 'bp-tab-dashboard',
         }}
       />
       <Tab.Screen
@@ -178,6 +180,7 @@ export const BottomTabNavigator: React.FC = () => {
         options={{
           tabBarIcon: renderTabIconShare,
           tabBarLabel: t('output'),
+          tabBarButtonTestID: 'bp-tab-export',
         }}
       />
     </Tab.Navigator>

@@ -21,6 +21,106 @@ timestamp precision. Older spreadsheets still import using matching within each
 second. Keep the new column when available, especially for records saved within
 the same second.
 
+# End-to-end testing with Maestro (local)
+
+Maestro drives the installed BP Log app through its native UI; it is a separate
+CLI, not an npm dependency. The same flows in `.maestro/` are intended for both
+iOS and Android. The usual `npm test` and GitHub Check workflow still run
+without a simulator or Maestro.
+
+**Safety:** use a dedicated, empty iOS simulator or Android emulator, not a
+physical phone or a simulator containing real readings. Do not import personal
+data for these tests. The scripts require an explicit booted virtual device.
+The flows do not clear the database or use the delete-all button. The record
+flow refuses to start when the empty-log screen is absent, creates one
+synthetic reading, edits it, checks persistence after relaunch, and deletes
+that reading. If it fails midway, inspect and remove only the synthetic record
+marked `MAESTRO synthetic record` before rerunning.
+
+## 1. Install Maestro once
+
+Install Java 17 or later and ensure `JAVA_HOME` is correct. On macOS, with Xcode
+and Android Studio already configured:
+
+```sh
+java -version
+brew tap mobile-dev-inc/tap
+brew install mobile-dev-inc/tap/maestro
+maestro --version
+```
+
+See the [official installation guide](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli)
+for Homebrew trust prompts and other installation options. For Android, ensure
+`adb` from the Android SDK platform-tools directory is on your PATH.
+
+## 2. Build and install the app from this branch
+
+Use a fresh checkout if you have manually modified generated native projects.
+Install JS dependencies with `npm ci`. Boot a dedicated simulator in Xcode
+Device Hub or an emulator in Android Studio, then obtain its ID:
+
+```sh
+xcrun simctl list devices booted
+adb devices
+```
+
+Set the ID for the platform you are testing (replace the example values):
+
+```sh
+# iOS
+IOS_ID="YOUR-SIMULATOR-UUID"
+npx expo run:ios --configuration Release --device "$IOS_ID"
+
+# Android
+ANDROID_ID="emulator-5554"
+npx expo run:android --variant release --device "$ANDROID_ID"
+```
+
+Choose only your dedicated virtual device. The Release configuration embeds the
+JS bundle, so Metro can be stopped. A standalone simulator/emulator build with
+the BP Log identifier `com.spesnaiad.bplog` is required, not Expo Go. The build
+must include this branch's test IDs. These local builds are not store
+submissions, and do not consume production EAS build numbers. See
+[Expo local builds](https://docs.expo.dev/guides/local-app-development/).
+
+## 3. Run the flows
+
+Start with the navigation and filter smoke test:
+
+```sh
+npm run test:e2e:smoke -- --device "$IOS_ID"
+npm run test:e2e:smoke -- --device "$ANDROID_ID"
+```
+
+Run the record lifecycle on an empty test install, or run both together:
+
+```sh
+npm run test:e2e:records -- --device "$IOS_ID"
+npm run test:e2e -- --device "$ANDROID_ID"
+```
+
+You can substitute the same simulator or emulator ID for any suite. The two
+flows are independent: the smoke flow visits Log, Dashboard and Log Export,
+then applies and clears the default date filter; the record flow adds a
+synthetic reading (114/79, pulse 63), edits systolic to 115, relaunches, checks
+the persisted reading and removes it. App controls use stable React Native
+`testID` selectors rather than translated labels or screen coordinates.
+
+Local JUnit reports and debug artifacts are written to
+`maestro-results/<suite>-<timestamp>/` (ignored by Git). The npm runner opts out
+of CLI analytics and does not use cloud or AI commands. Screenshots and
+hierarchy dumps may include displayed health data: use synthetic data and do
+not publish artifacts containing real readings.
+
+For a failed selector, inspect the device hierarchy with
+`maestro --device <id> hierarchy` or Maestro Studio; check that the installed
+binary is from this branch. If a record flow stops after creating data, delete
+only its labelled synthetic reading in the app (not **Delete all logs**).
+Platform date/time pickers, file import/export and on-device rendering still
+need separate tests; the initial flows do not automate those native dialogs.
+Run both suites on the simulator and emulator before treating them as a release
+gate. No Maestro Cloud account or CI emulator is required by this setup.
+
 # Expo managed workflow
 To simplify the maintenance process, I choose to apply expo over react-native and let expo to manage the building process.  This allows me to focus more time on the matters of user experience rather than dealing with tangled messy npm packages.  One shortcoming is that the compiled app tends to be bigger in size (around 30 MB, compared with native apps of similar category with just a few MB).
 

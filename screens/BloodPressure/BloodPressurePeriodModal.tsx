@@ -440,6 +440,7 @@ export const BloodPressurePeriodModal: React.FC<Props> = ({ navigation }) => {
                 <ActivityIndicator size="small" color={Colors.primary} />
               ) : (
                 <MainButton
+                  testID="bp-filter-apply"
                   onPress={onUpdateFromToDateHandler}
                   style={styles.button}
                 >
@@ -453,6 +454,7 @@ export const BloodPressurePeriodModal: React.FC<Props> = ({ navigation }) => {
                 <ActivityIndicator size="small" color={Colors.primary} />
               ) : (
                 <MainButton
+                  testID="bp-filter-clear"
                   onPress={onRemoveFilterBtnPress}
                   style={styles.button}
                 >

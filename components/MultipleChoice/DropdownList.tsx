@@ -40,12 +40,14 @@ interface ListOfItemProps {
   }[];
   onItemClicked: (value: string | number, selected: boolean) => void;
   initialPosition: number;
+  testID?: string;
 }
 
 const ListOfItem: React.FC<ListOfItemProps> = ({
   list,
   onItemClicked,
   initialPosition,
+  testID,
 }) => {
   return (
     <View style={{ maxHeight: screenHeight * 0.8 }}>
@@ -60,6 +62,9 @@ const ListOfItem: React.FC<ListOfItemProps> = ({
         })}
         renderItem={(itemData) => (
           <MemoizedMultipleChoiceRow
+            testID={
+              testID ? `${testID}-option-${itemData.item.value}` : undefined
+            }
             title={itemData.item.title}
             selected={itemData.item.selected}
             onPress={() => {
@@ -84,6 +89,7 @@ interface Props {
     triggered: boolean,
   ) => void;
   id: string;
+  testID?: string;
   items: Item[];
   initialValue: string | number;
   buttonTextStyle?: object;
@@ -105,6 +111,7 @@ const itemValueMatches = (
 export const SingleChoice: React.FC<Props> = ({
   onItemSelected,
   id,
+  testID,
   items,
   initialValue,
   buttonTextStyle,
@@ -171,6 +178,7 @@ export const SingleChoice: React.FC<Props> = ({
   return (
     <View>
       <MainButtonClear
+        testID={testID}
         buttonStyle={{ ...styles.buttonStyle, ...buttonStyle }}
         buttonText={{ ...styles.buttonText, ...buttonTextStyle }}
         onPress={() => {
@@ -182,6 +190,7 @@ export const SingleChoice: React.FC<Props> = ({
       {activeModal && (
         <Modal animationType="fade" transparent visible={true}>
           <TouchableOpacity
+            accessible={false}
             style={styles.container}
             onPress={() => {
               setActiveModal(false);
@@ -191,6 +200,7 @@ export const SingleChoice: React.FC<Props> = ({
               list={listOfItemsToBeSelected}
               onItemClicked={selectToggleHandler}
               initialPosition={initialPosition}
+              testID={testID}
             />
           </TouchableOpacity>
         </Modal>
