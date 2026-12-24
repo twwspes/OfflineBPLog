@@ -267,6 +267,7 @@ export const RecordOutputScreen: React.FC = () => {
           </View>
           <View style={styles.buttonContainer}>
             <MainButton
+              testID="bp-export-import"
               onPress={() => {
                 void onImportButtonPress();
               }}
@@ -276,6 +277,7 @@ export const RecordOutputScreen: React.FC = () => {
           </View>
           <View style={styles.buttonContainer}>
             <MainButton
+              testID="bp-export-export"
               onPress={() => {
                 void onExportButtonPress();
               }}

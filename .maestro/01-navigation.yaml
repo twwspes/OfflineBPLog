@@ -1,0 +1,41 @@
+appId: com.spesnaiad.bplog
+name: Navigate tabs and apply/clear the log filter
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: bp-log-add
+    timeout: 30000
+- tapOn:
+    id: bp-tab-dashboard
+- assertVisible:
+    id: bp-dashboard-title
+- tapOn:
+    id: bp-tab-export
+- assertVisible:
+    id: bp-export-import
+- assertVisible:
+    id: bp-export-export
+- tapOn:
+    id: bp-tab-log
+- assertVisible:
+    id: bp-log-add
+- tapOn:
+    id: bp-log-filter
+- assertVisible:
+    id: bp-filter-apply
+- tapOn:
+    id: bp-filter-apply
+- assertVisible:
+    id: bp-log-filter-active
+- tapOn:
+    id: bp-log-filter-active
+- assertVisible:
+    id: bp-filter-clear
+- tapOn:
+    id: bp-filter-clear
+- assertVisible:
+    id: bp-log-filter

@@ -1,0 +1,71 @@
+appId: com.spesnaiad.bplog
+name: Create, edit, persist and delete a synthetic reading
+tags:
+  - records
+---
+# Never wipe the database. This flow requires a dedicated empty test install
+# and stops before creating a record if the initial empty state is not visible.
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: bp-log-empty
+    timeout: 30000
+- tapOn:
+    id: bp-log-add
+- assertVisible:
+    id: bp-input-save
+- tapOn:
+    id: bp-input-systolic
+- tapOn:
+    id: bp-input-systolic-option-114
+- tapOn:
+    id: bp-input-remark
+- inputText: 'MAESTRO synthetic record'
+- pressKey: Enter
+- tapOn:
+    id: bp-input-save
+- extendedWaitUntil:
+    visible:
+      id: bp-log-record
+    timeout: 15000
+- assertVisible: '(?s).*MAESTRO synthetic record.*'
+- tapOn:
+    id: bp-log-record
+- assertVisible: '(?s).*MAESTRO synthetic record.*'
+- assertVisible: '114'
+- assertVisible: '79'
+- assertVisible: '63'
+- tapOn:
+    id: bp-input-systolic
+- tapOn:
+    id: bp-input-systolic-option-115
+- tapOn:
+    id: bp-input-save
+- extendedWaitUntil:
+    visible:
+      id: bp-log-record
+    timeout: 15000
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: bp-log-record
+    timeout: 30000
+- tapOn:
+    id: bp-log-record
+- assertVisible:
+    id: bp-input-remark
+- assertVisible: '(?s).*MAESTRO synthetic record.*'
+- assertVisible: '115'
+- assertVisible: '79'
+- assertVisible: '63'
+# Delete only the synthetic record after checking its remark.
+- assertVisible:
+    id: bp-input-delete
+- tapOn:
+    id: bp-input-delete
+- extendedWaitUntil:
+    visible:
+      id: bp-log-empty
+    timeout: 15000
