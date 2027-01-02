@@ -33,6 +33,7 @@ const styles = StyleSheet.create({
 });
 
 export interface MultipleChoiceRowProps {
+  testID?: string;
   onPress: () => void;
   title: string;
   selected: boolean;
@@ -40,11 +41,13 @@ export interface MultipleChoiceRowProps {
 
 export const MultipleChoiceRow: React.FC<MultipleChoiceRowProps> = ({
   onPress,
+  testID,
   title,
   selected,
 }) => {
   return (
     <MainButtonClearImage
+      testID={testID}
       style={styles.circleFocused}
       buttonStyle={
         selected ? styles.btnInnerPaddingSelected : styles.btnInnerPadding
@@ -60,6 +63,6 @@ export const MultipleChoiceRow: React.FC<MultipleChoiceRowProps> = ({
 export const MemoizedMultipleChoiceRow = memo(
   MultipleChoiceRow,
   (prev, next) => {
-    return prev.title === next.title;
+    return prev.title === next.title && prev.testID === next.testID;
   },
 );

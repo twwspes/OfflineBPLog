@@ -581,6 +581,7 @@ export const BloodPressureInputModal: React.FC<Props> = ({
                   <SingleChoice
                     // scrollEnabled={false}
                     id="systolic"
+                    testID="bp-input-systolic"
                     items={systolicRange}
                     onItemSelected={inputChangeHandler}
                     initialValue={formState.inputValues.systolic.toString()}
@@ -594,6 +595,7 @@ export const BloodPressureInputModal: React.FC<Props> = ({
                   <SingleChoice
                     // scrollEnabled={false}
                     id="diastolic"
+                    testID="bp-input-diastolic"
                     items={diastolicRange}
                     onItemSelected={inputChangeHandler}
                     initialValue={formState.inputValues.diastolic.toString()}
@@ -607,6 +609,7 @@ export const BloodPressureInputModal: React.FC<Props> = ({
                   <SingleChoice
                     // scrollEnabled={false}
                     id="pulse"
+                    testID="bp-input-pulse"
                     items={pulseRange}
                     onItemSelected={inputChangeHandler}
                     initialValue={formState.inputValues.pulse.toString()}
@@ -624,6 +627,7 @@ export const BloodPressureInputModal: React.FC<Props> = ({
                 <ActivityIndicator size="small" color={Colors.primary} />
               ) : (
                 <MainButton
+                  testID="bp-input-save"
                   onPress={() => {
                     void saveNewBloodPressureHandler();
                   }}
@@ -642,6 +646,7 @@ export const BloodPressureInputModal: React.FC<Props> = ({
                     <View />
                   ) : (
                     <MainButton
+                      testID="bp-input-delete"
                       onPress={() => {
                         void deleteBloodPressureHandler();
                       }}
@@ -739,6 +744,7 @@ export const BloodPressureInputModal: React.FC<Props> = ({
             <View style={styles.inputContainer}>
               <Input
                 id="remark"
+                testID="bp-input-remark"
                 placeholder={t('optional_remark')}
                 keyboardType="default"
                 autoCapitalize="none"

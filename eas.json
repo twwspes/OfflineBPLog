@@ -26,7 +26,7 @@
       "channel": "preview"
     },
     "production": {
-      "channel": "prod-2.7",
+      "channel": "prod-2.8",
       "autoIncrement": true
     }
   },

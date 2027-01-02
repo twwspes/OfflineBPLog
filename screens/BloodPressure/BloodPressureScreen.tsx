@@ -195,6 +195,7 @@ const FlatListItem: React.FC<FlatListItemProps> = ({
   const { locale2 } = useLocalisation();
   return (
     <MainButtonOutlineImage
+      testID="bp-log-record"
       onPress={() => onFlatListItemPress(itemData)}
       style={{
         ...styles.otherProfileCard,
@@ -363,7 +364,7 @@ export const BloodPressureScreen: React.FC<Props> = ({ navigation, route }) => {
 
     return (
       <View style={styles.descriptionContainer}>
-        <Text style={styles.LowerBtnsText}>
+        <Text testID="bp-log-empty" style={styles.LowerBtnsText}>
           {t('press')}{' '}
           <AntDesign name="plus-circle" size={24} color={Colors.focus} />{' '}
           {t('health_parameters_description')}
@@ -398,6 +399,7 @@ export const BloodPressureScreen: React.FC<Props> = ({ navigation, route }) => {
           </View>
         </View>
         <Pressable
+          testID={isFiltered ? 'bp-log-filter-active' : 'bp-log-filter'}
           onPress={() => navigation.navigate('BloodPressurePeriodModal')}
           style={styles.titleToggleButton}
         >
@@ -416,7 +418,11 @@ export const BloodPressureScreen: React.FC<Props> = ({ navigation, route }) => {
         {listContent}
       </View>
 
-      <TouchableOpacity onPress={onAddBloodPressurePress} style={styles.fab}>
+      <TouchableOpacity
+        testID="bp-log-add"
+        onPress={onAddBloodPressurePress}
+        style={styles.fab}
+      >
         <Text style={styles.fabIcon}>+</Text>
       </TouchableOpacity>
     </View>

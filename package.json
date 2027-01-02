@@ -1,6 +1,6 @@
 {
   "name": "bp-log",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "main": "index.ts",
   "scripts": {
     "start": "expo start",
@@ -20,6 +20,10 @@
     "test:release": "node --test scripts/build-version.test.mts scripts/release-workflow.test.mts",
     "test:records": "node --test scripts/records.test.mts scripts/recordPager.test.mts scripts/chartAggregation.test.mts",
     "test": "node --test scripts/*.test.mts",
+    "test:e2e": "node scripts/maestro-run.mts all",
+    "test:e2e:smoke": "node scripts/maestro-run.mts smoke",
+    "test:e2e:records": "node scripts/maestro-run.mts records",
+    "test:e2e:export": "node scripts/maestro-run.mts export",
     "benchmark:charts": "node scripts/benchmark-charts.mts",
     "release:prepare": "release-it",
     "release:notes": "node scripts/release-notes.mts",
@@ -69,7 +73,6 @@
     "@eslint/compat": "^1.2.2",
     "@eslint/eslintrc": "^3.1.0",
     "@eslint/js": "^9.36.0",
-    "@release-it/bumper": "^8.0.1",
     "@release-it/conventional-changelog": "^12.0.2",
     "@types/eslint-plugin-jsx-a11y": "^6.10.0",
     "@types/node": "^22.19.17",

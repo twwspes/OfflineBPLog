@@ -17,12 +17,6 @@
   "plugins": {
     "@release-it/conventional-changelog": {
       "preset": "conventionalcommits"
-    },
-    "@release-it/bumper": {
-      "out": {
-        "file": "app.json",
-        "path": ["expo.version", "expo.runtimeVersion"]
-      }
     }
   },
   "hooks": {
@@ -32,6 +26,9 @@
       "npm test"
     ],
     "before:bump": "node scripts/release-guard.mts prepare ${version}",
-    "after:bump": "npm run release:notes"
+    "after:bump": [
+      "node scripts/sync-expo-version.mts",
+      "npm run release:notes"
+    ]
   }
 }
