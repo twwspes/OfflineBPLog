@@ -16,6 +16,7 @@ import { Colors } from '../../constants/Colors';
 import { FontSize } from '../../constants/FontSize';
 
 export interface ButtonProps {
+  testID?: string;
   onPress: (event: GestureResponderEvent) => void;
   onLongPress?: (event: GestureResponderEvent) => void;
   delayLongPress?: number;
@@ -76,6 +77,7 @@ export const Button: React.FC<Props> = ({
   onPress,
   onLongPress,
   delayLongPress,
+  testID,
   style,
   buttonStyle,
   buttonText,
@@ -105,7 +107,7 @@ export const Button: React.FC<Props> = ({
       )}
     </View>
   );
-  const touchProps = { onPress, onLongPress, delayLongPress };
+  const touchProps = { onPress, onLongPress, delayLongPress, testID };
   return (
     <View
       style={[

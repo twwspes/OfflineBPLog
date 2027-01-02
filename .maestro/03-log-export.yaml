@@ -1,0 +1,60 @@
+appId: com.spesnaiad.bplog
+name: Share an XLSX export from a log with a synthetic reading
+tags:
+  - export
+---
+# Require a dedicated empty test install before sharing any log data.
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: bp-log-empty
+    timeout: 30000
+- tapOn:
+    id: bp-log-add
+- tapOn:
+    id: bp-input-systolic
+- tapOn:
+    id: bp-input-systolic-option-114
+- tapOn:
+    id: bp-input-remark
+- inputText: 'MAESTRO synthetic export'
+- pressKey: Enter
+- tapOn:
+    id: bp-input-save
+- extendedWaitUntil:
+    visible:
+      id: bp-log-record
+    timeout: 15000
+- assertVisible: '(?s).*MAESTRO synthetic export.*'
+- tapOn:
+    id: bp-tab-export
+- extendedWaitUntil:
+    visible:
+      id: bp-export-export
+    timeout: 15000
+- tapOn:
+    id: bp-export-export
+- extendedWaitUntil:
+    visible:
+      # The system share preview can omit the file extension.
+      text: '(?s).*BloodPressure(?:\.xlsx)?.*'
+    timeout: 15000
+# Relaunch without choosing a share target, then remove only the test reading.
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: bp-tab-log
+    timeout: 30000
+- tapOn:
+    id: bp-tab-log
+- tapOn:
+    id: bp-log-record
+- assertVisible: '(?s).*MAESTRO synthetic export.*'
+- tapOn:
+    id: bp-input-delete
+- extendedWaitUntil:
+    visible:
+      id: bp-log-empty
+    timeout: 15000

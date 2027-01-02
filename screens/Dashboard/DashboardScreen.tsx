@@ -39,7 +39,9 @@ export const DashboardScreen: React.FC = () => {
         {/* BloodPressure */}
         <View style={styles.titleContainer}>
           <View style={{ width: '100%' }}>
-            <Text style={styles.title}>{t('dashboard')}</Text>
+            <Text testID="bp-dashboard-title" style={styles.title}>
+              {t('dashboard')}
+            </Text>
           </View>
         </View>
 

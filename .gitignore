@@ -31,3 +31,6 @@ build-*.tar.gz
 google-services.json
 /ios/
 /android/
+
+# Maestro local reports and screenshots
+/maestro-results/
