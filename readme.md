@@ -93,19 +93,21 @@ npm run test:e2e:smoke -- --device "$IOS_ID"
 npm run test:e2e:smoke -- --device "$ANDROID_AVD_NAME"
 ```
 
-Run the record lifecycle on an empty test install, or run both together:
+Run the record lifecycle and export flows on an empty test install, or run
+all flows together:
 
 ```sh
 npm run test:e2e:records -- --device "$IOS_ID"
+npm run test:e2e:export -- --device "$ANDROID_AVD_NAME"
 npm run test:e2e -- --device "$ANDROID_AVD_NAME"
 ```
 
-Use the same device value for the build and any test suite. The two
-flows are independent: the smoke flow visits Log, Dashboard and Log Export,
-then applies and clears the default date filter; the record flow adds a
-synthetic reading (114/79, pulse 63), edits systolic to 115, relaunches, checks
-the persisted reading and removes it. App controls use stable React Native
-`testID` selectors rather than translated labels or screen coordinates.
+Use the same device value for the build and any test suite. The smoke flow
+visits Log, Dashboard and Log Export and applies and clears the date filter.
+The record flow creates, edits, verifies and removes a synthetic reading.
+The export flow creates a synthetic reading, checks that the system share
+preview shows the workbook, and removes the reading. Workbook data is
+covered by the export/import round-trip unit test.
 
 Local JUnit reports and debug artifacts are written to
 `maestro-results/<suite>-<timestamp>/` (ignored by Git). The npm runner opts out
@@ -115,11 +117,11 @@ not publish artifacts containing real readings.
 
 For a failed selector, inspect the device hierarchy with
 `maestro --device <id> hierarchy` or Maestro Studio; check that the installed
-binary is from this branch. If a record flow stops after creating data, delete
+binary is from this branch. If a flow stops after creating data, delete
 only its labelled synthetic reading in the app (not **Delete all logs**).
-Platform date/time pickers, file import/export and on-device rendering still
-need separate tests; the initial flows do not automate those native dialogs.
-Run both suites on the simulator and emulator before treating them as a release
+Platform date/time pickers, file import and on-device rendering still need
+separate tests.
+Run all flows on the simulator and emulator before treating them as a release
 gate. No Maestro Cloud account or CI emulator is required by this setup.
 
 # Expo managed workflow

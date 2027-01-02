@@ -8,6 +8,7 @@ const flows = {
   all: '.maestro',
   smoke: '.maestro/01-navigation.yaml',
   records: '.maestro/02-record-lifecycle.yaml',
+  export: '.maestro/03-log-export.yaml',
 } as const;
 
 type Suite = keyof typeof flows;
@@ -24,7 +25,7 @@ export const parseMaestroArgs = (args: string[]) => {
     rest.length
   ) {
     throw new Error(
-      'Usage: npm run test:e2e[:smoke|:records] -- --device <iOS-simulator-UUID|Android-AVD-name|ADB-emulator-serial>',
+      'Usage: npm run test:e2e[:smoke|:records|:export] -- --device <iOS-simulator-UUID|Android-AVD-name|ADB-emulator-serial>',
     );
   }
   return { suite: suite as Suite, device };
