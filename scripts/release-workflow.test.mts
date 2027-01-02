@@ -96,6 +96,7 @@ await test('release branch workflow prepares once, retries builds and finalizes 
     for (const name of [
       'release-guard.mts',
       'release-notes.mts',
+      'sync-expo-version.mts',
       'runtime-version.mts',
     ])
       cpSync(join(project, 'scripts', name), join(directory, 'scripts', name));
