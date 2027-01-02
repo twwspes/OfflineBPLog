@@ -24,7 +24,7 @@ export const parseMaestroArgs = (args: string[]) => {
     rest.length
   ) {
     throw new Error(
-      'Usage: npm run test:e2e[:smoke|:records] -- --device <simulator-or-emulator-id>',
+      'Usage: npm run test:e2e[:smoke|:records] -- --device <iOS-simulator-UUID|Android-AVD-name|ADB-emulator-serial>',
     );
   }
   return { suite: suite as Suite, device };
@@ -33,12 +33,12 @@ export const parseMaestroArgs = (args: string[]) => {
 export const validateTestDevice = (
   device: string,
   run: RunCommand,
-): Platform => {
+): { platform: Platform; id: string } => {
   if (/^emulator-\d+$/.test(device)) {
     if (run('adb', ['-s', device, 'get-state']).trim() !== 'device') {
       throw new Error('Start the selected Android emulator first.');
     }
-    return 'android';
+    return { platform: 'android', id: device };
   }
   if (/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(device)) {
     const result = JSON.parse(
@@ -53,13 +53,36 @@ export const validateTestDevice = (
             simulator.state === 'Booted',
         )
     ) {
-      return 'ios';
+      return { platform: 'ios', id: device };
     }
     throw new Error('Start the selected iOS simulator first.');
   }
-  throw new Error(
-    'Choose a dedicated iOS simulator or Android emulator. Physical devices are not supported by these scripts.',
-  );
+  const matches = run('adb', ['devices'])
+    .split(/\r?\n/)
+    .flatMap((line) => {
+      const [serial, state] = line.trim().split(/\s+/);
+      return /^emulator-\d+$/.test(serial) && state === 'device'
+        ? [serial]
+        : [];
+    })
+    .filter((serial) => {
+      const [name] = run('adb', ['-s', serial, 'emu', 'avd', 'name']).split(
+        /\r?\n/,
+      );
+      return name === device;
+    });
+
+  if (matches.length > 1) {
+    throw new Error(
+      `Multiple running emulators are named "${device}". Use their ADB serials to select one: ${matches.join(', ')}.`,
+    );
+  }
+  if (!matches.length) {
+    throw new Error(
+      `No running Android emulator named "${device}". Start it first, or pass its ADB serial. Physical devices are not supported.`,
+    );
+  }
+  return { platform: 'android', id: matches[0] };
 };
 
 export const maestroArgs = (suite: Suite, device: string, results: string) => [
@@ -81,7 +104,7 @@ if (
 ) {
   try {
     const { suite, device } = parseMaestroArgs(process.argv.slice(2));
-    const platform = validateTestDevice(device, (program, args) =>
+    const { platform, id } = validateTestDevice(device, (program, args) =>
       execFileSync(program, args, { encoding: 'utf8' }),
     );
     const results = resolve(
@@ -90,10 +113,8 @@ if (
       suite + '-' + new Date().toISOString().replace(/[:.]/g, '-'),
     );
     mkdirSync(results, { recursive: true });
-    console.log(
-      `Running ${suite} on ${platform} ${device}; artifacts: ${results}`,
-    );
-    const result = spawnSync('maestro', maestroArgs(suite, device, results), {
+    console.log(`Running ${suite} on ${platform} ${id}; artifacts: ${results}`);
+    const result = spawnSync('maestro', maestroArgs(suite, id, results), {
       cwd: root,
       stdio: 'inherit',
       env: {

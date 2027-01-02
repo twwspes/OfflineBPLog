@@ -57,14 +57,15 @@ for Homebrew trust prompts and other installation options. For Android, ensure
 
 Use a fresh checkout if you have manually modified generated native projects.
 Install JS dependencies with `npm ci`. Boot a dedicated simulator in Xcode
-Device Hub or an emulator in Android Studio, then obtain its ID:
+Device Hub or an emulator in Android Studio. Use the iOS simulator UUID or the
+Android Virtual Device (AVD) name shown in Android Studio's Device Manager:
 
 ```sh
 xcrun simctl list devices booted
-adb devices
+emulator -list-avds
 ```
 
-Set the ID for the platform you are testing (replace the example values):
+Set the device for the platform you are testing (replace the example values):
 
 ```sh
 # iOS
@@ -72,8 +73,8 @@ IOS_ID="YOUR-SIMULATOR-UUID"
 npx expo run:ios --configuration Release --device "$IOS_ID"
 
 # Android
-ANDROID_ID="emulator-5554"
-npx expo run:android --variant release --device "$ANDROID_ID"
+ANDROID_AVD_NAME="Pixel_9"
+npx expo run:android --variant release --device "$ANDROID_AVD_NAME"
 ```
 
 Choose only your dedicated virtual device. The Release configuration embeds the
@@ -89,17 +90,17 @@ Start with the navigation and filter smoke test:
 
 ```sh
 npm run test:e2e:smoke -- --device "$IOS_ID"
-npm run test:e2e:smoke -- --device "$ANDROID_ID"
+npm run test:e2e:smoke -- --device "$ANDROID_AVD_NAME"
 ```
 
 Run the record lifecycle on an empty test install, or run both together:
 
 ```sh
 npm run test:e2e:records -- --device "$IOS_ID"
-npm run test:e2e -- --device "$ANDROID_ID"
+npm run test:e2e -- --device "$ANDROID_AVD_NAME"
 ```
 
-You can substitute the same simulator or emulator ID for any suite. The two
+Use the same device value for the build and any test suite. The two
 flows are independent: the smoke flow visits Log, Dashboard and Log Export,
 then applies and clears the default date filter; the record flow adds a
 synthetic reading (114/79, pulse 63), edits systolic to 115, relaunches, checks

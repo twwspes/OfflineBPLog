@@ -15,28 +15,26 @@ await test('Maestro requires an explicit virtual device and recognised suite', (
   assert.throws(() => parseMaestroArgs(['all']), /Usage/);
   assert.throws(
     () =>
-      validateTestDevice('physical-device', () => {
-        throw new Error('Device lookup should not be called');
-      }),
+      validateTestDevice('physical-device', () => 'physical-device\tdevice\n'),
     /Physical devices/,
   );
 });
 
 await test('Maestro verifies emulator and booted simulator before executing flows', () => {
   const udid = 'ABCD1234-ABCD-1234-ABCD-123456789ABC';
-  assert.equal(
+  assert.deepEqual(
     validateTestDevice('emulator-5554', (program, args) => {
       assert.equal(program, 'adb');
       assert.deepEqual(args, ['-s', 'emulator-5554', 'get-state']);
       return 'device\n';
     }),
-    'android',
+    { platform: 'android', id: 'emulator-5554' },
   );
   assert.throws(
     () => validateTestDevice('emulator-5554', () => 'offline'),
     /Start the selected Android emulator/,
   );
-  assert.equal(
+  assert.deepEqual(
     validateTestDevice(udid, (program, args) => {
       assert.equal(program, 'xcrun');
       assert.deepEqual(args, ['simctl', 'list', 'devices', 'booted', '-j']);
@@ -44,11 +42,34 @@ await test('Maestro verifies emulator and booted simulator before executing flow
         devices: { iOS: [{ udid, state: 'Booted' }] },
       });
     }),
-    'ios',
+    { platform: 'ios', id: udid },
   );
   assert.throws(
     () => validateTestDevice(udid, () => '{"devices":{}}'),
     /Start the selected iOS simulator/,
+  );
+});
+
+await test('Maestro resolves an Android AVD name to its running emulator serial', () => {
+  assert.deepEqual(
+    validateTestDevice('Pixel_9', (program, args) => {
+      assert.equal(program, 'adb');
+      if (args[0] === 'devices') {
+        return 'List of devices attached\nemulator-5554\toffline\nemulator-5556\tdevice\nphysical-device\tdevice\n';
+      }
+      assert.deepEqual(args, ['-s', 'emulator-5556', 'emu', 'avd', 'name']);
+      return 'Pixel_9\r\nOK\r\n';
+    }),
+    { platform: 'android', id: 'emulator-5556' },
+  );
+  assert.throws(
+    () =>
+      validateTestDevice('Pixel_9', (_program, args) =>
+        args[0] === 'devices'
+          ? 'emulator-5554\tdevice\nemulator-5556\tdevice\n'
+          : 'Pixel_9\nOK\n',
+      ),
+    /Multiple running emulators/,
   );
 });
 
